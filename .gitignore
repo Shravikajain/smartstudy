@@ -27,6 +27,7 @@ uploads/
 # Editors and operating systems
 .idea/
 .vscode/
+Frontend/dist/
 **/.DS_Store
 **/Thumbs.db
 

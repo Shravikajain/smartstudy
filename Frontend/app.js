@@ -1,4 +1,5 @@
 (() => {
+  const apiBaseUrl = (window.SMARTSTUDY_API_URL || "").replace(/\/+$/, "");
   const $ = (id) => document.getElementById(id);
   const state = {
     token: localStorage.getItem("token"),
@@ -124,7 +125,7 @@
       payload = JSON.stringify(body);
     }
 
-    const response = await fetch("/api" + path, { method, headers, body: payload });
+    const response = await fetch(apiBaseUrl + "/api" + path, { method, headers, body: payload });
     const raw = await response.text();
     let data = raw;
     try { data = raw ? JSON.parse(raw) : null; } catch { /* Keep plain text errors readable. */ }

@@ -123,3 +123,15 @@ Interview dictation records audio in the browser and transcribes it with the loc
 The ML service downloads three small local models when it starts: the AI-writing detector, the Whisper speech model, and a sentence-embedding model (`all-MiniLM-L6-v2`) that groups past-paper questions by meaning as well as shared words. Docker Compose keeps them in the `whisper-cache` volume, so later starts reuse them. If the embedding model cannot be downloaded, analysis falls back to word-based grouping. Set `ML_EMBEDDINGS=false` to always use word-based grouping, or `ML_WARMUP=false` to load models only on first use.
 
 Every ML endpoint except `/health` requires the `X-Internal-Key` header, which the backend sends automatically. When you run the backend and ML service outside Docker, set the same `ML_INTERNAL_KEY` for both.
+
+## Free-tier public demo
+
+The static frontend can be deployed to Vercel, but Vercel does not run this project's Spring Boot, Python ML, or PostgreSQL containers. The included `render.yaml` configures the API and ML containers as Render free web services; use a Neon free PostgreSQL database for durable quiz/account data.
+
+1. Create a Neon project and database. Copy its connection details for the Render API service. Set `DB_URL` to the JDBC form of the Neon connection string, such as `jdbc:postgresql://<host>/<database>?sslmode=require`, and set `DB_USERNAME` and `DB_PASSWORD` separately.
+2. Push this repository to GitHub, then create a Render Blueprint from it using the root `render.yaml`. Provide `OLLAMA_API_KEY` from your own Ollama Cloud account when prompted. Render generates `JWT_SECRET` and `ML_INTERNAL_KEY`; do not put secrets in this repository.
+3. In the Render API service, set `ML_SERVICE_URL` to the ML service's HTTPS URL (for example, `https://smartstudy-ml.onrender.com`) and save the changes.
+4. Import the repository in Vercel and set the project root directory to `Frontend`. The checked-in `vercel.json` builds the static site. Set `SMARTSTUDY_API_URL` to the Render API's HTTPS URL (for example, `https://smartstudy-api.onrender.com`) in the Vercel project environment, then deploy.
+5. Copy the deployed Vercel origin (for example, `https://smart-study-demo.vercel.app`) into the Render API's `CORS_ALLOWED_ORIGINS` environment variable and redeploy the API.
+
+Free-tier caveats: Render services sleep when idle and cold-start on the next visit. Their local filesystem is ephemeral, so uploaded PDFs are lost on service restarts/redeploys; PostgreSQL data stays in Neon. The blueprint disables ML model warmup and semantic embeddings to reduce free-instance memory use. Voice transcription and AI-writing detection may be slow or fail if the free ML instance runs out of memory. Check each provider's current quotas and terms before relying on the demo.

@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: smartstudy-ml
+    runtime: docker
+    rootDir: ml_services
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ML_INTERNAL_KEY
+        generateValue: true
+      - key: OLLAMA_API_KEY
+        sync: false
+      - key: ML_WARMUP
+        value: "false"
+      - key: ML_EMBEDDINGS
+        value: "false"
+      - key: WHISPER_MODEL
+        value: tiny
+      - key: OLLAMA_HOST
+        value: https://ollama.com
+      - key: OLLAMA_MODEL
+        value: gpt-oss:120b
+      - key: OLLAMA_THINK
+        value: low
+
+  - type: web
+    name: smartstudy-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ML_INTERNAL_KEY
+        fromService:
+          type: web
+          name: smartstudy-ml
+          envVarKey: ML_INTERNAL_KEY
+      - key: ML_SERVICE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: UPLOAD_DIR
+        value: /tmp/smartstudy-uploads
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=20.0
