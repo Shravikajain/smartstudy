@@ -1,13 +1,15 @@
 import re
 from functools import lru_cache
 from io import BytesIO
+from typing import TYPE_CHECKING
 
-from av.error import FFmpegError
-from faster_whisper import WhisperModel
 from huggingface_hub.errors import HfHubHTTPError
 
 from .background import BackgroundLoader
 from .config import WHISPER_MODEL
+
+if TYPE_CHECKING:
+    from faster_whisper import WhisperModel
 
 MAX_AUDIO_BYTES = 10 * 1024 * 1024
 
@@ -17,10 +19,12 @@ class TranscriptionError(ValueError):
 
 
 @lru_cache(maxsize=1)
-def _load_model() -> WhisperModel:
+def _load_model() -> "WhisperModel":
     try:
+        from faster_whisper import WhisperModel
+
         return WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
-    except (HfHubHTTPError, OSError, RuntimeError, ValueError) as error:
+    except (HfHubHTTPError, ImportError, OSError, RuntimeError, ValueError) as error:
         raise TranscriptionError(
             "The local speech model could not be loaded. Check the ML service logs and try again."
         ) from error
@@ -44,6 +48,8 @@ def transcribe_audio(audio_bytes: bytes, language: str | None = None) -> tuple[s
         language_code = language.split("-", maxsplit=1)[0].lower()
         if not re.fullmatch(r"[a-z]{2,3}", language_code):
             raise TranscriptionError("The selected speech language is invalid.")
+
+    from av.error import FFmpegError
 
     try:
         segments, info = _load_model().transcribe(

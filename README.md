@@ -128,6 +128,8 @@ Every ML endpoint except `/health` requires the `X-Internal-Key` header, which t
 
 The static frontend can be deployed to Vercel, but Vercel does not run this project's Spring Boot, Python ML, or PostgreSQL containers. The included `render.yaml` configures the API and ML containers as Render free web services; use a Neon free PostgreSQL database for durable quiz/account data.
 
+For a manually created Render ML service, set **Root Directory** to `ml_services`, use the **Docker** runtime with `Dockerfile` as its Dockerfile, and set **Health Check Path** to `/health`. The root path `/` is not an application page and returns 404. Set `ML_WARMUP=false`, `ML_EMBEDDINGS=false`, and `WHISPER_MODEL=tiny` in Render's environment settings to reduce startup memory; do not rely on the local `ml_services/.env` file being available in Render.
+
 1. Create a Neon project and database. Copy its connection details for the Render API service. Set `DB_URL` to the JDBC form of the Neon connection string, such as `jdbc:postgresql://<host>/<database>?sslmode=require`, and set `DB_USERNAME` and `DB_PASSWORD` separately.
 2. Push this repository to GitHub, then create a Render Blueprint from it using the root `render.yaml`. Provide `OLLAMA_API_KEY` from your own Ollama Cloud account when prompted. Render generates `JWT_SECRET` and `ML_INTERNAL_KEY`; do not put secrets in this repository.
 3. In the Render API service, set `ML_SERVICE_URL` to the ML service's HTTPS URL (for example, `https://smartstudy-ml.onrender.com`) and save the changes.
