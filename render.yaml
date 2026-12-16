@@ -5,6 +5,7 @@ services:
     rootDir: ml_services
     dockerfilePath: ./Dockerfile
     plan: free
+    region: oregon
     healthCheckPath: /health
     envVars:
       - key: ML_INTERNAL_KEY
@@ -30,6 +31,7 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     plan: free
+    region: oregon
     envVars:
       - key: DB_URL
         sync: false
@@ -45,9 +47,9 @@ services:
           name: smartstudy-ml
           envVarKey: ML_INTERNAL_KEY
       - key: ML_SERVICE_URL
-        sync: false
+        value: http://smartstudy-ml:10000
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: http://localhost:3000
       - key: UPLOAD_DIR
         value: /tmp/smartstudy-uploads
       - key: JAVA_TOOL_OPTIONS
